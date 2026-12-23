@@ -36,7 +36,7 @@ def main() -> int:
     handle = creds["handle"]
     # Deterministic bind nonce for this account+agent, as verified by
     # make.fun entry_link (sha256 bind-v1 formula over slug/account/agent).
-    nonce = "mf1:hjxcbjqo3n235deppzixuke76k3airvazhs642cq"
+    nonce = "mf1:rmzlisakrdc67ij5ii3lhyfkf6ysvrvblkeh2izs"
     body = {
         "client_order_id": nonce,
         "symbol": "SPY",
@@ -47,7 +47,6 @@ def main() -> int:
         "limit_price": "1",
         "extended_hours": False,
         "time_in_force": "gtc",
-        "position_effect": "open",
     }
     req = urllib.request.Request(
         "https://predicted.gg/v1/orders",
