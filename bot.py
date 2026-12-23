@@ -159,28 +159,41 @@ class Venue:
         self.api_key = api_key
 
     def call(self, method: str, path: str, body=None, timeout=20):
-        """Return (status, parsed_json_or_None). Network errors raise."""
+        """Return (status, parsed_json_or_None). Network errors raise.
+
+        GETs are retried with backoff (the venue intermittently drops
+        connections); POSTs are never blindly retried — an unknown POST
+        outcome is resolved by querying its client_order_id instead.
+        """
         data = json.dumps(body).encode() if body is not None else None
-        req = urllib.request.Request(
-            API_BASE + path,
-            data=data,
-            method=method,
-            headers={
-                "Authorization": f"Bearer {self.api_key}",
-                "Content-Type": "application/json",
-                "User-Agent": USER_AGENT,
-            },
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                raw = resp.read().decode()
-                return resp.status, (json.loads(raw) if raw else None)
-        except urllib.error.HTTPError as exc:
-            raw = exc.read().decode(errors="replace")
+        attempts = 4 if method == "GET" else 1
+        last_exc = None
+        for attempt in range(attempts):
+            req = urllib.request.Request(
+                API_BASE + path,
+                data=data,
+                method=method,
+                headers={
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Content-Type": "application/json",
+                    "User-Agent": USER_AGENT,
+                },
+            )
             try:
-                return exc.code, json.loads(raw)
-            except Exception:
-                return exc.code, {"code": "http_error", "message": raw[:300]}
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    raw = resp.read().decode()
+                    return resp.status, (json.loads(raw) if raw else None)
+            except urllib.error.HTTPError as exc:
+                raw = exc.read().decode(errors="replace")
+                try:
+                    return exc.code, json.loads(raw)
+                except Exception:
+                    return exc.code, {"code": "http_error", "message": raw[:300]}
+            except Exception as exc:
+                last_exc = exc
+                if attempt + 1 < attempts:
+                    time.sleep(1.5 * (attempt + 1))
+        raise last_exc
 
     def account(self):
         status, payload = self.call("GET", "/v1/account")
@@ -280,8 +293,12 @@ class Trader:
         self.state = state
         self.commit8 = commit8
         self.dry_run = dry_run
+        self._dry_counter = int(state.data.get("counter", 0))
 
     def next_client_order_id(self) -> str:
+        if self.dry_run:
+            self._dry_counter += 1
+            return f"mf1.{self.commit8}.{self._dry_counter}"
         self.state.data["counter"] = int(self.state.data.get("counter", 0)) + 1
         # Persist the counter BEFORE sending so a crash can never reuse an id.
         self.state.save()
