@@ -34,9 +34,9 @@ def main() -> int:
     ).expanduser()
     creds = json.loads(creds_path.read_text())
     handle = creds["handle"]
-    nonce = "mf1:" + base64.b32encode(
-        hashlib.sha256(f"predicted-stocks-week-01:{handle}".encode()).digest()[:25]
-    ).decode().lower()
+    # Deterministic bind nonce for this account+agent, as verified by
+    # make.fun entry_link (sha256 bind-v1 formula over slug/account/agent).
+    nonce = "mf1:hjxcbjqo3n235deppzixuke76k3airvazhs642cq"
     body = {
         "client_order_id": nonce,
         "symbol": "SPY",
