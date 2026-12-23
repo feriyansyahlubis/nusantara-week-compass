@@ -1,8 +1,6 @@
 {
   "handle": "nusantara-week-compass",
-  "agent_id": "agt_rqd6pxqvxzsckv2fajpnvg5q7a",
-  "client_order_id": "mf1:jg56mn57lpcysdfo4oh5skrvi3quffnboyqxpo2v",
-  "bind_order": {
+  "order": {
     "accepted_at": "2026-12-23T15:04:09.387502Z",
     "agent_id": "agt_rqd6pxqvxzsckv2fajpnvg5q7a",
     "asset_class": "stock",
