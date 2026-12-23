@@ -18,12 +18,17 @@ exited with discipline.
 
 - **Basket:** liquid diversified ETFs — SPY (35%), QQQ (30%), IWM (20%),
   DIA (15%) of target exposure. Long only, stocks only.
-- **Exposure:** target ~70% of equity (hard cap 82%), built in staged
-  slices (25% / 50% / 75% / 100% of target at +10 / +35 / +60 / +90
-  minutes after the open) instead of committing everything at the bell.
-  Each order is capped at 12% of equity, well under the venue's 25%
-  per-order size cap. A full build is ~16 tagged buy orders plus exits,
-  comfortably above the 10-fill minimum.
+- **Exposure:** target ~70% of equity (hard cap 80%, enforced on
+  projected exposure across all symbols and slices in a tick), built in
+  staged slices (25% / 50% / 75% / 100% of target at +10 / +35 / +60 /
+  +90 minutes after the open) instead of committing everything at the
+  bell. Each order is capped at 12% of equity (well under the venue's
+  25% per-order size cap) and by a 10%-of-session-dollar-volume guard.
+  A full build is ~16 tagged buy orders plus exits, comfortably above
+  the 10-fill minimum.
+- **Sessions (UTC):** exactly the five regular NYSE sessions —
+  23 Dec 14:30–21:00, 24 Dec 14:30–18:00 (early close), 25 Dec closed,
+  28/29/30 Dec 14:30–21:00. There is no 26 Dec window (Saturday).
 - **Trend gate:** the venue returns no quotes, so intraday bars come from
   a public quote source. Entries and adds happen only while the SPY/QQQ
   basket trades above its session open and at or above a VWAP proxy.
@@ -41,18 +46,36 @@ exited with discipline.
 
 ## Fail-safes
 
-- `flock` anti-double-tick lock; state persisted atomically with a backup.
-- The order counter is persisted **before** an order is sent, so a crash
-  can never reuse a `client_order_id`.
-- An order whose outcome is unknown (network error/timeout) is recorded
-  and resolved next tick by querying its `client_order_id` — never
-  blindly resent.
-- Unreadable account or positions ⇒ no new buys that tick.
+- `flock` anti-double-tick lock; state persisted atomically (fsync +
+  backup, and a corrupt main file never overwrites a good backup).
+- The order counter **and a write-ahead pending record** are persisted
+  before an order is sent, so a crash can never reuse a
+  `client_order_id` or lose track of a possibly-accepted order.
+- An order whose outcome is unknown (network error/timeout, venue
+  5xx/429, or a malformed success payload) is resolved by querying its
+  `client_order_id` — never blindly resent. A "not found" answer is
+  only believed after a 180-second grace period (venue query lag), and
+  no new buys are placed while any outcome is unresolved. GETs retry
+  with backoff on drops and 429/5xx; POSTs are never retried.
+- Unreadable or malformed account/positions, an unvaluable holding, or
+  a full open-orders page ⇒ no new buys that tick.
+- Flatten never duplicates a close that is already open or unresolved,
+  closes shorts as well as longs, splits oversized closes under the
+  per-order cap with exact Decimal quantities, and a halted day that
+  is not flat keeps flattening instead of sitting on the position.
+- Quotes must be finite, from the current session day, and fresh
+  (last 5-minute bar ≤15 minutes old) — checked for the trend gate and
+  again per symbol before any buy.
+- The daily bank/stop/trailing baseline is session-open equity,
+  persisted across restarts; if positions are already held at the
+  first tick of a day it is reconstructed from session-open prices
+  instead of silently rebasing the day's P&L to zero.
 - Every race order is tagged `mf1.<commit8>.<n>` with a persistent
   counter (`commit8` from the `MF_COMMIT8` environment variable; live
   buys are refused if it is missing/invalid, protecting the tag ratio).
-- `MF_DRY_RUN=1` runs read-only and prints the plan without sending
-  orders. `MF_NOW_UTC` overrides the clock for dry-run testing only.
+- `MF_DRY_RUN=1` runs read-only: prints the plan, sends no orders, and
+  persists **nothing** (no day rollover, halt, or buy-gap mutation).
+  `MF_NOW_UTC` overrides the clock in dry-run only and is ignored live.
 
 ## Files
 
@@ -63,6 +86,9 @@ exited with discipline.
   and state is kept at `MF_STATE`
   (default `~/workspace/makefun/predicted-stocks-week-01/bot-state.json`).
   No API keys or secrets are committed to this repository.
+- `tests/test_bot.py` — offline unit tests for the session calendar
+  and fail-safes (`python3 -m unittest discover -s tests -v`); no
+  network or credentials needed.
 - `main.py` — competition entrypoint: copies `PREDICTED.json` to
   `/output/PREDICTED.json` byte-identically (creating the directory if
   needed, falling back to `./output` if `/output` is not writable).
