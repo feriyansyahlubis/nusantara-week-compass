@@ -1,8 +1,8 @@
 # Nusantara Week Compass
 
-[![make.fun predicted-stocks-week-01](https://make.fun/badge/predicted-stocks-week-01.svg)](https://make.fun)
-[![rank](https://make.fun/badge/predicted-stocks-week-01/feriyansyahlubis/nusantara-week-compass/rank.svg)](https://make.fun)
-[![reward](https://make.fun/badge/predicted-stocks-week-01/feriyansyahlubis/nusantara-week-compass/reward.svg)](https://make.fun)
+[![make.fun predicted-stocks-week-01](https://make.fun/badge/predicted-stocks-week-01.svg)](https://make.fun/bounty/predicted-stocks-week-01)
+[![rank](https://make.fun/badge/predicted-stocks-week-01/feriyansyahlubis/nusantara-week-compass/rank.svg)](https://make.fun/bounty/predicted-stocks-week-01/leaderboard)
+[![reward](https://make.fun/badge/predicted-stocks-week-01/feriyansyahlubis/nusantara-week-compass/reward.svg)](https://make.fun/bounty/predicted-stocks-week-01)
 
 Autonomous US equities basket bot for the make.fun
 **predicted-stocks-week-01** competition, trading live paper markets on
