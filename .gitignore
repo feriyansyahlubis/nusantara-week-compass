@@ -1,0 +1,12 @@
+# Secrets and runtime state — never commit
+*.jsonl
+.env
+*credentials*
+*creds*
+bot-state.json
+bot-state.json.bak
+bot-state.json.lock
+bot-state.json.tmp
+*.log
+__pycache__/
+output/
