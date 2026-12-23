@@ -44,7 +44,8 @@ def main() -> int:
         "side": "buy",
         "qty": "1",
         "type": "limit",
-        "limit_price": "1.00",
+        "limit_price": "1",
+        "extended_hours": False,
         "time_in_force": "gtc",
         "position_effect": "open",
     }
