@@ -70,7 +70,7 @@ def main() -> int:
         return 1
     out = {
         "handle": handle,
-        "order": payload["order"],
+        "order": body,
         "receipt": payload["receipt"],
     }
     target = Path(__file__).resolve().parent / "PREDICTED.json"

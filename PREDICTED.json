@@ -1,26 +1,15 @@
 {
   "handle": "nusantara-week-compass",
   "order": {
-    "accepted_at": "2026-12-23T15:36:15.635743Z",
-    "agent_id": "agt_rqd6pxqvxzsckv2fajpnvg5q7a",
-    "asset_class": "stock",
     "client_order_id": "mf1:hjxcbjqo3n235deppzixuke76k3airvazhs642cq",
-    "event_seq": 1149944,
-    "extended_hours": false,
-    "fees": "0",
-    "filled_qty": "0",
-    "id": "ord_57hieualsgmkrrxfqe2amw3ire",
-    "limit_price": "1",
-    "order_class": "simple",
-    "position_effect": "open",
-    "qty": "1",
-    "seq": 2,
-    "side": "buy",
-    "status": "accepted",
     "symbol": "SPY",
-    "time_in_force": "gtc",
+    "asset_class": "stock",
+    "side": "buy",
+    "qty": "1",
     "type": "limit",
-    "updated_at": "2026-12-23T15:36:15.635743Z"
+    "limit_price": "1.00",
+    "time_in_force": "gtc",
+    "position_effect": "open"
   },
   "receipt": {
     "agent_id": "agt_rqd6pxqvxzsckv2fajpnvg5q7a",
